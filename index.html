@@ -64,6 +64,39 @@
         #echo-image {
             width: 100%; height: 100%; object-fit: contain;
         }
+        
+        /* --- NOUVELLE ANIMATION DE SCANNER --- */
+        #analyzing-animation {
+            display: none;
+            width: 100%; height: 100%;
+            background-color: #050505;
+            flex-direction: column; justify-content: center; align-items: center;
+            position: relative;
+        }
+        #analyzing-animation p {
+            color: #00ff00;
+            font-family: monospace;
+            font-size: 1.1em;
+            z-index: 2;
+            animation: blink 1.5s infinite;
+        }
+        .scanner-bar {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background-color: #00ff00;
+            box-shadow: 0 0 15px #00ff00;
+            animation: scanMove 2.5s linear infinite alternate;
+        }
+        @keyframes scanMove {
+            0% { top: 0%; }
+            100% { top: 98%; }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
         #surprise-message {
             display: none; font-size: 1.5em; font-weight: bold; color: white;
             background-color: #ff4757; padding: 20px; border-radius: 8px;
@@ -112,6 +145,13 @@
 
         <div class="image-container">
             <img id="echo-image" src="" alt="Échographie">
+            
+            <!-- L'animation de scan remplace l'ancienne image 9 -->
+            <div id="analyzing-animation">
+                <div class="scanner-bar"></div>
+                <p>Analyse biométrique en cours...</p>
+            </div>
+
             <div id="surprise-message">
                 Mdrrr y'a la copine, mais on attend un peu pour le bébé ! 😂🎉
             </div>
@@ -142,8 +182,6 @@
             }, 2500);
         }
 
-        // J'ai intégré ici les noms exacts de tes 5 images envoyées, 
-        // et j'en ai répété 3 pour arriver à 8 images au total !
         const imagesEcho = [
             "IMG_6827.jpeg", 
             "IMG_6828.jpeg", 
@@ -156,8 +194,9 @@
         ];
 
         let currentIndex = 1;
-        const totalImages = 9; // 8 images d'échographie + 1 image "Analyse en cours"
+        const totalImages = 9; 
         const imageElement = document.getElementById('echo-image');
+        const analyzeElement = document.getElementById('analyzing-animation');
         const surpriseElement = document.getElementById('surprise-message');
         const btnPrev = document.getElementById('btn-prev');
         const btnNext = document.getElementById('btn-next');
@@ -169,20 +208,30 @@
             btnPrev.disabled = currentIndex === 1;
             
             if (currentIndex < totalImages) {
+                // État normal : on affiche les images d'échographie
                 surpriseElement.style.display = 'none';
+                analyzeElement.style.display = 'none';
                 imageElement.style.display = 'block';
+                
                 btnNext.innerText = "Suivant ▶";
                 counter.innerText = `Image ${currentIndex} / ${totalImages}`;
                 imageElement.src = imagesEcho[currentIndex - 1];
+                
             } else if (currentIndex === totalImages) {
+                // Étape 9 : On cache l'image et on montre l'animation de scan
                 surpriseElement.style.display = 'none';
-                imageElement.style.display = 'block';
-                btnNext.innerText = "Révéler le diagnostic";
-                counter.innerText = `Image 9 / 9`;
-                imageElement.src = "https://dummyimage.com/600x400/000/fff&text=Analyse+en+cours...";
-            } else {
                 imageElement.style.display = 'none';
+                analyzeElement.style.display = 'flex';
+                
+                btnNext.innerText = "Révéler le diagnostic";
+                counter.innerText = `Étape 9 / 9`;
+                
+            } else {
+                // Chute finale : On affiche la blague
+                imageElement.style.display = 'none';
+                analyzeElement.style.display = 'none';
                 surpriseElement.style.display = 'block';
+                
                 btnNext.style.display = 'none';
                 btnPrev.style.display = 'none';
                 counter.innerText = "FIN DE L'EXAMEN";
