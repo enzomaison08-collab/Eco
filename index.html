@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossier Médical - Échographie</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #0056b3;
+            color: white;
+            width: 100%;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 1.5em; }
+        header p { margin: 5px 0 0 0; font-size: 0.9em; opacity: 0.8; }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+        .patient-info {
+            text-align: left;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            font-size: 0.95em;
+            color: #444;
+            line-height: 1.5;
+        }
+        .image-container {
+            width: 100%;
+            height: 300px;
+            background-color: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        #echo-image {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+        }
+        #surprise-message {
+            display: none;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            background-color: #ff4757;
+            padding: 20px;
+            border-radius: 8px;
+            animation: popIn 0.5s ease-out;
+            width: 80%;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        button {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        #counter { font-weight: bold; color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Centre d'Imagerie Médicale</h1>
+        <p>Portail Patient Sécurisé</p>
+    </header>
+
+    <div class="container">
+        <div class="patient-info">
+            <strong>Patient :</strong> Enzo MAISONNIER<br>
+            <strong>Examen :</strong> Échographie de datation<br>
+            <strong>Statut :</strong> Dossier validé
+        </div>
+
+        <div class="image-container">
+            <img id="echo-image" src="https://dummyimage.com/600x400/000/fff&text=Echographie+1/10+..." alt="Échographie">
+            <div id="surprise-message">
+                Mdrrr y'a la copine, mais on attend un peu pour le bébé ! 😂🎉
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="btn-prev" onclick="changeImage(-1)" disabled>◀</button>
+            <span id="counter">Image 1 / 10</span>
+            <button id="btn-next" onclick="changeImage(1)">Suivant ▶</button>
+        </div>
+    </div>
+
+    <script>
+        let currentIndex = 1;
+        const totalImages = 10;
+        const imageElement = document.getElementById('echo-image');
+        const surpriseElement = document.getElementById('surprise-message');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const counter = document.getElementById('counter');
+
+        function changeImage(direction) {
+            currentIndex += direction;
+
+            btnPrev.disabled = currentIndex === 1;
+            
+            if (currentIndex < totalImages) {
+                surpriseElement.style.display = 'none';
+                imageElement.style.display = 'block';
+                btnNext.innerText = "Suivant ▶";
+                counter.innerText = `Image ${currentIndex} / ${totalImages}`;
+                imageElement.src = `https://dummyimage.com/600x400/000/fff&text=Echographie+${currentIndex}/10+...`;
+            } else if (currentIndex === totalImages) {
+                surpriseElement.style.display = 'none';
+                imageElement.style.display = 'block';
+                btnNext.innerText = "Révéler le diagnostic";
+                counter.innerText = `Image 10 / 10`;
+                imageElement.src = `https://dummyimage.com/600x400/000/fff&text=Analyse+en+cours...`;
+            } else {
+                imageElement.style.display = 'none';
+                surpriseElement.style.display = 'block';
+                btnNext.style.display = 'none';
+                btnPrev.style.display = 'none';
+                counter.innerText = "FIN DE L'EXAMEN";
+            }
+        }
+    </script>
+</body>
+</html>
