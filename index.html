@@ -36,60 +36,47 @@
             width: 90%;
             max-width: 500px;
         }
+
+        /* Nouvelles sections : Connexion et Chargement */
+        #app-section, #loading-section { display: none; }
+        
+        .login-box { margin-top: 20px; }
+        .login-box input {
+            width: 80%; padding: 10px; margin: 10px 0;
+            border: 1px solid #ccc; border-radius: 5px;
+            font-size: 1em; text-align: center; letter-spacing: 2px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3; border-top: 4px solid #0056b3;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Section Examen */
         .patient-info {
-            text-align: left;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #eee;
-            font-size: 0.95em;
-            color: #444;
-            line-height: 1.5;
+            text-align: left; margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 2px solid #eee; font-size: 0.95em; color: #444; line-height: 1.5;
         }
         .image-container {
-            width: 100%;
-            height: 300px;
-            background-color: #111;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            position: relative;
+            width: 100%; height: 300px; background-color: #000;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 8px; margin-bottom: 20px; position: relative; overflow: hidden;
         }
         #echo-image {
-            max-width: 100%;
-            max-height: 100%;
-            border-radius: 8px;
+            width: 100%; height: 100%; object-fit: cover;
         }
         #surprise-message {
-            display: none;
-            font-size: 1.5em;
-            font-weight: bold;
-            color: white;
-            background-color: #ff4757;
-            padding: 20px;
-            border-radius: 8px;
-            animation: popIn 0.5s ease-out;
-            width: 80%;
+            display: none; font-size: 1.5em; font-weight: bold; color: white;
+            background-color: #ff4757; padding: 20px; border-radius: 8px;
+            animation: popIn 0.5s ease-out; width: 80%;
         }
-        @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .controls { display: flex; justify-content: space-between; align-items: center; }
         button {
-            background-color: #0056b3;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 5px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
+            background-color: #0056b3; color: white; border: none;
+            padding: 10px 15px; border-radius: 5px; font-size: 1em;
+            font-weight: bold; cursor: pointer;
         }
         button:disabled { background-color: #ccc; cursor: not-allowed; }
         #counter { font-weight: bold; color: #666; font-size: 0.9em; }
@@ -102,7 +89,26 @@
         <p>Portail Patient Sécurisé</p>
     </header>
 
-    <div class="container">
+    <!-- 1. ÉCRAN DE CONNEXION -->
+    <div class="container" id="login-section">
+        <h2 style="margin-top: 0; color: #0056b3;">Accès au dossier</h2>
+        <p style="color: #666; font-size: 0.9em;">Veuillez entrer le code de sécurité reçu par SMS pour consulter vos résultats.</p>
+        <div class="login-box">
+            <input type="number" id="security-code" placeholder="Code à 6 chiffres" maxlength="6">
+            <button onclick="validerConnexion()" style="width: 88%; margin-top: 10px;">Consulter le dossier</button>
+        </div>
+        <p id="error-msg" style="color: red; display: none; font-size: 0.9em; margin-top: 10px;">Veuillez entrer un code valide.</p>
+    </div>
+
+    <!-- 2. ÉCRAN DE CHARGEMENT -->
+    <div class="container" id="loading-section">
+        <h2 style="margin-top: 0; color: #0056b3;">Connexion sécurisée...</h2>
+        <div class="spinner"></div>
+        <p style="color: #666; font-size: 0.9em;">Recherche et décryptage des données médicales en cours. Veuillez patienter.</p>
+    </div>
+
+    <!-- 3. ÉCRAN DES ÉCHOGRAPHIES -->
+    <div class="container" id="app-section">
         <div class="patient-info">
             <strong>Patient :</strong> Enzo MAISONNIER<br>
             <strong>Examen :</strong> Échographie de datation<br>
@@ -110,7 +116,7 @@
         </div>
 
         <div class="image-container">
-            <img id="echo-image" src="https://dummyimage.com/600x400/000/fff&text=Echographie+1/10+..." alt="Échographie">
+            <img id="echo-image" src="" alt="Échographie">
             <div id="surprise-message">
                 Mdrrr y'a la copine, mais on attend un peu pour le bébé ! 😂🎉
             </div>
@@ -124,6 +130,42 @@
     </div>
 
     <script>
+        // --- LOGIQUE DE CONNEXION ---
+        function validerConnexion() {
+            const code = document.getElementById('security-code').value;
+            // N'importe quel code de 4 chiffres ou plus marchera pour faciliter la blague
+            if (code.length < 4) {
+                document.getElementById('error-msg').style.display = 'block';
+                return;
+            }
+            
+            // Cache la connexion, montre le chargement
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('loading-section').style.display = 'block';
+
+            // Attend 2.5 secondes avant d'afficher le dossier (pour faire vrai)
+            setTimeout(() => {
+                document.getElementById('loading-section').style.display = 'none';
+                document.getElementById('app-section').style.display = 'block';
+                // Charge la première image d'échographie
+                document.getElementById('echo-image').src = imagesEcho[0];
+            }, 2500);
+        }
+
+        // --- LOGIQUE DES IMAGES ---
+        // Tableau de vraies images d'échographie libres de droits
+        const imagesEcho = [
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ultrasound_of_a_fetus_at_12_weeks_of_pregnancy.jpg/640px-Ultrasound_of_a_fetus_at_12_weeks_of_pregnancy.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Fetal_profile_ultrasound.jpg/640px-Fetal_profile_ultrasound.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Ultrasound_of_fetus_in_second_trimester.jpg/640px-Ultrasound_of_fetus_in_second_trimester.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ultrasound_of_a_fetus_at_12_weeks_of_pregnancy.jpg/640px-Ultrasound_of_a_fetus_at_12_weeks_of_pregnancy.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Fetal_profile_ultrasound.jpg/640px-Fetal_profile_ultrasound.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Ultrasound_of_fetus_in_second_trimester.jpg/640px-Ultrasound_of_fetus_in_second_trimester.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ultrasound_of_a_fetus_at_12_weeks_of_pregnancy.jpg/640px-Ultrasound_of_a_fetus_at_12_weeks_of_pregnancy.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Fetal_profile_ultrasound.jpg/640px-Fetal_profile_ultrasound.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Ultrasound_of_fetus_in_second_trimester.jpg/640px-Ultrasound_of_fetus_in_second_trimester.jpg"
+        ];
+
         let currentIndex = 1;
         const totalImages = 10;
         const imageElement = document.getElementById('echo-image');
@@ -142,13 +184,13 @@
                 imageElement.style.display = 'block';
                 btnNext.innerText = "Suivant ▶";
                 counter.innerText = `Image ${currentIndex} / ${totalImages}`;
-                imageElement.src = `https://dummyimage.com/600x400/000/fff&text=Echographie+${currentIndex}/10+...`;
+                imageElement.src = imagesEcho[currentIndex - 1]; // Récupère l'image dans la liste
             } else if (currentIndex === totalImages) {
                 surpriseElement.style.display = 'none';
                 imageElement.style.display = 'block';
                 btnNext.innerText = "Révéler le diagnostic";
                 counter.innerText = `Image 10 / 10`;
-                imageElement.src = `https://dummyimage.com/600x400/000/fff&text=Analyse+en+cours...`;
+                imageElement.src = "https://dummyimage.com/600x400/000/fff&text=Analyse+en+cours...";
             } else {
                 imageElement.style.display = 'none';
                 surpriseElement.style.display = 'block';
